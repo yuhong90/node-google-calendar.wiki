@@ -82,3 +82,101 @@ To use, require the module file in your project and pass in the settings file.
   let cal = new CalendarAPI(CONFIG);  
 ```
 You should now be able to query your specified calendar and try out the following examples.
+
+
+## APIs
+[Google Calendar APIs v3](https://developers.google.com/google-apps/calendar/v3/reference/events) supported includes APIs in resource types of [Events](https://developers.google.com/google-apps/calendar/v3/reference/events), [FreeBusy](https://developers.google.com/google-apps/calendar/v3/reference/freebusy) & [Settings](https://developers.google.com/google-apps/calendar/v3/reference/settings). You can refer to Google's documentation on what parameters to supply, and choose to include or exclude the parameters that you need.   
+Some examples are as follows:
+
+### [Events](https://github.com/yuhong90/node-google-calendar/blob/master/src/Events.js) Examples 
+Events.list - To Get a promise of all single events in calendar within a time period.
+```javascript
+let params = {
+	timeMin: '2017-05-20T06:00:00+08:00',
+	timeMax: '2017-05-25T22:00:00+08:00',
+	q: 'query term',
+	singleEvents: true,
+	orderBy: 'startTime'
+}; 	//Optional query parameters referencing google APIs
+
+cal.Events.list(calendarId, params)
+  .then(json => {
+	//Success
+	console.log('List of events on calendar within time-range:');
+	console.log(json);
+  }).catch(err => {
+	//Error
+	console.log('Error: listSingleEvents -' + err);
+  });
+```
+
+Events.insert - Insert an event on a specified calendar. Returns promise of details of new event.
+```javascript
+let event = {
+	'start': { 'dateTime': '2017-05-20T07:00:00+08:00' },
+	'end': { 'dateTime': '2017-05-20T08:00:00+08:00' },
+	'location': 'Coffeeshop',
+	'summary': 'Breakfast',
+	'status': 'confirmed',
+	'description': '',
+	'colorId': 1
+};
+
+cal.Events.insert(calendarId, event)
+  .then(resp => {
+	console.log('inserted event:');
+	console.log(resp);
+  })
+  .catch(err => {
+	console.log('Error: insertEvent-' + err);
+  });
+```
+
+Events.delete - Deletes an Event on a specified Calendar with EventId. Returns promise of results. 
+```javascript
+let params = {
+	sendNotifications: true
+};
+  
+cal.Events.delete(calendarId, eventId, params)
+  .then(function(jsonResults) {
+	console.log('delete Event:' + JSON.stringify(jsonResults));
+  }, function(err) {
+        console.log('Error deleteEvent: ' + JSON.stringify(err));
+  });
+```
+
+### [FreeBusy](https://github.com/yuhong90/node-google-calendar/blob/master/src/FreeBusy.js) Examples 
+FreeBusy.query - Checks if queried calendar slot is busy during selected period. Returns promise of list of events at specified slot. 
+```javascript
+let params = {
+	"timeMin": '2017-05-20T08:00:00+08:00',
+	"timeMax": '2017-05-20T09:00:00+08:00',
+	"items": [{ "id": calendarId }]
+};
+
+cal.FreeBusy.query(calendarId, params)
+  .then(resp => {
+  	console.log('List of busy timings with events within defined time range: ');
+        console.log(resp);
+  })
+  .catch(err => {
+	console.log('Error: checkBusy -' + err);
+  });
+```
+
+### [Settings](https://github.com/yuhong90/node-google-calendar/blob/master/src/Settings.js) Examples
+Settings.list - List user settings  
+```javascript
+let params = {};
+cal.Settings.list(params)
+  .then(resp => {
+  	console.log('List settings with settingID: ' + settingId);
+	console.log(resp);
+  })
+  .catch(err => {
+	console.log('Error: getSettings -' + err);
+  });
+```
+
+More examples [here](https://github.com/yuhong90/node-google-calendar/blob/master/example/Example.js).
