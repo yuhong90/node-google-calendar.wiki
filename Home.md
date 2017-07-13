@@ -17,13 +17,16 @@ When using Google APIs from the server (or any non-browser based application), a
 
 2. A public/private key pair is generated for the service account, which is created from the Google API console. Take note of the service account's email address and store the service account's json or P12 private key file in a location accessible to your application. Your application needs them to make authorized API calls.
 
-3. If a user wants to give access to his Google Calendar to your application, he must give specific permission for each of the calenders to the created Service Account using the supplied email address under the specified Google Calendar's settings > "Share this calendar".
+3. If a user wants to give access to his Google Calendar to your application, he must give specific permission for each of the calenders to the created Service Account using the supplied email address.
+   * Go to the specified Google Calendar's settings > "Share this calendar" tab > Check "Make this calendar public".
+   * Under "Share with specific people" section, grant permissions to the created service account (<service_account>@<project_name>.iam.gserviceaccount.com) to make changes/read events.
 
 
 ### Setup App Configs
-1. Create a `settings.js` file [(sample file here)](https://github.com/yuhong90/node-google-calendar/blob/master/config/Settings.js) with the google account email address under USERID and the generated service account id as SERVICE_ACCT_ID. 
+1. Create a `settings.js` config file [(sample file here)](https://github.com/yuhong90/node-google-calendar/blob/master/config/Settings.js) with the google account email address under USERID and the generated service account id as SERVICE_ACCT_ID. 
 
-2. Update `settings.js` and specify IDs of each calendar that the service account has been granted access to. 
+2. Update `settings.js` config file and specify calendar IDs of each calendar that the service account has been granted access to. Specify as many as you need & modify config according.  
+    * To get the IDs of each of the calendar, go to calendar's settings page > "Calendar Details" Tab > Under "Calendar Address" Section > Calendar ID.
    
 
 ### Providing key or keyfile for Google OAuth 
@@ -62,7 +65,7 @@ const SERVICE_ACCT_ID = '<your service account id>';
 
 const CALENDAR_URL = '<your calendar url>';
 const CALENDAR_ID = {
-  'primary': '',
+  'primary': '<main calendar calendar id>@gmail.com',
   'calendar-1': 'calendar1@group.calendar.google.com',
   'calendar-2': 'calendar2@group.calendar.google.com'
 };
