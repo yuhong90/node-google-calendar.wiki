@@ -74,7 +74,7 @@ const TIMEZONE = 'UTC+08:00';
 module.exports.calendarUrl = CALENDAR_URL;
 module.exports.serviceAcctId = SERVICE_ACCT_ID;
 module.exports.calendarId = CALENDAR_ID;
-module.exports.keyfile = KEYFILE;           //or if using json keys - module.exports.key = key; 
+module.exports.keyFile = KEYFILE;           //or if using json keys - module.exports.key = key; 
 module.exports.timezone = TIMEZONE;
 ```
 
