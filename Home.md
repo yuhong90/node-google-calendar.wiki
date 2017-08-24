@@ -1,10 +1,10 @@
 # node-google-calendar
-Simple node module that supports Google Calendar Events API
+Simple node module that supports Google Calendar API
 
 ## Overview
-* [Preparations Needed](https://github.com/yuhong90/node-google-calendar/wiki/_new#preparations-needed)
-* [Getting Started](https://github.com/yuhong90/node-google-calendar/wiki/_new#getting-started)
-* [APIs]()
+* [Preparations Needed](https://github.com/yuhong90/node-google-calendar/wiki#preparations-needed)
+* [Getting Started](https://github.com/yuhong90/node-google-calendar/wiki/#getting-started)
+* [APIs](https://github.com/yuhong90/node-google-calendar/wiki#apis)
 
 
 ## Preparations Needed
@@ -23,7 +23,7 @@ When using Google APIs from the server (or any non-browser based application), a
 
 
 ### Setup App Configs
-1. Create a `settings.js` config file [(sample file here)](https://github.com/yuhong90/node-google-calendar/blob/master/config/Settings.js) with the google account email address under USERID and the generated service account id as SERVICE_ACCT_ID. 
+1. Create a config file for your application (I'll call mine `settings.js`) [(sample file here)](https://github.com/yuhong90/node-google-calendar/blob/master/config/Settings.js) with the google account email address under USERID and the generated service account id as SERVICE_ACCT_ID. 
 
 2. Update `settings.js` config file and specify calendar IDs of each calendar that the service account has been granted access to. Specify as many as you need & modify config according.  
     * To get the IDs of each of the calendar, go to calendar's settings page > "Calendar Details" Tab > Under "Calendar Address" Section > Calendar ID.
@@ -78,7 +78,7 @@ module.exports.keyFile = KEYFILE;           //or if using json keys - module.exp
 module.exports.timezone = TIMEZONE;
 ```
 
-To use, require the module file in your project and pass in the settings file.
+To use, require the module in your application and pass in the necessary config file.
 ```javascript
   const CONFIG = require('./config/Settings');
   const CalendarAPI = require('node-google-calendar');
@@ -88,11 +88,53 @@ You should now be able to query your specified calendar and try out the followin
 
 
 ## APIs
-[Google Calendar APIs v3](https://developers.google.com/google-apps/calendar/v3/reference/events) supported includes APIs in resource types of [Events](https://developers.google.com/google-apps/calendar/v3/reference/events), [FreeBusy](https://developers.google.com/google-apps/calendar/v3/reference/freebusy) & [Settings](https://developers.google.com/google-apps/calendar/v3/reference/settings). You can refer to Google's documentation on what parameters to supply, and choose to include or exclude the parameters that you need.   
+Most [Google Calendar APIs v3](https://developers.google.com/google-apps/calendar/concepts/) are now supported! This includes APIs in resource types of [Calendars](https://developers.google.com/google-apps/calendar/v3/reference/calendars),
+[CalendarList](https://developers.google.com/google-apps/calendar/v3/reference/calendarList),
+[Acl](https://developers.google.com/google-apps/calendar/v3/reference/acl),
+[Events](https://developers.google.com/google-apps/calendar/v3/reference/events), 
+[FreeBusy](https://developers.google.com/google-apps/calendar/v3/reference/freebusy), 
+[Settings](https://developers.google.com/google-apps/calendar/v3/reference/settings),
+[Colors](https://developers.google.com/google-apps/calendar/v3/reference/colors) &
+[Channels](https://developers.google.com/google-apps/calendar/v3/reference/channels).
+You can refer to Google's documentation on what parameters to supply, and choose to include or exclude the parameters that you need. 
+  
 Some examples are as follows:
+### [CalendarList](https://github.com/yuhong90/node-google-calendar/blob/master/src/CalendarList.js) Examples 
+CalendarList.list - Returns a promise of a CalendarList of calendar entries and their metadata that the service account has visibility to. 
+```javascript
+let params = {
+  showHidden: true
+};
+
+cal.CalendarList.list(params)
+  .then(resp => {
+	console.log(resp);
+  }).catch(err => {
+	console.log(err.message);
+  });
+```
+
+### [Acl](https://github.com/yuhong90/node-google-calendar/blob/master/src/Acl.js) Examples 
+Acl.insert - Granting a user `owner` permission of to a calendar. Calendar entry should be automatically added to user's CalendarList after success. (Appear on calendarlist on left side of Google Calendar's WebUI)  
+```javascript
+let params = {
+	scope: {
+		type: 'user',
+		value: 'your-user@gmail.com'
+	},
+	role: 'owner'
+};
+
+cal.Acl.insert(calendarId, params)
+  .then(resp => {
+	console.log(resp);
+  }).catch(err => {
+	console.log(err.message);
+  });
+```
 
 ### [Events](https://github.com/yuhong90/node-google-calendar/blob/master/src/Events.js) Examples 
-Events.list - To Get a promise of all single events in calendar within a time period.
+Events.list - To get a promise of all single events in calendar within a time period.
 ```javascript
 let params = {
 	timeMin: '2017-05-20T06:00:00+08:00',
@@ -109,7 +151,7 @@ cal.Events.list(calendarId, params)
 	console.log(json);
   }).catch(err => {
 	//Error
-	console.log('Error: listSingleEvents -' + err);
+	console.log('Error: listSingleEvents -' + err.message);
   });
 ```
 
@@ -131,7 +173,7 @@ cal.Events.insert(calendarId, event)
 	console.log(resp);
   })
   .catch(err => {
-	console.log('Error: insertEvent-' + err);
+	console.log('Error: insertEvent-' + err.message);
   });
 ```
 
@@ -142,10 +184,10 @@ let params = {
 };
   
 cal.Events.delete(calendarId, eventId, params)
-  .then(function(jsonResults) {
-	console.log('delete Event:' + JSON.stringify(jsonResults));
-  }, function(err) {
-        console.log('Error deleteEvent: ' + JSON.stringify(err));
+  .then(results => {
+	console.log('delete Event:' + JSON.stringify(results));
+  }).catch(err => {
+        console.log('Error deleteEvent:' + JSON.stringify(err.message));
   });
 ```
 
@@ -164,7 +206,7 @@ cal.FreeBusy.query(calendarId, params)
         console.log(resp);
   })
   .catch(err => {
-	console.log('Error: checkBusy -' + err);
+	console.log('Error: checkBusy -' + err.message);
   });
 ```
 
@@ -174,12 +216,12 @@ Settings.list - List user settings
 let params = {};
 cal.Settings.list(params)
   .then(resp => {
-  	console.log('List settings with settingID: ' + settingId);
+	console.log('List settings: ');
 	console.log(resp);
   })
   .catch(err => {
-	console.log('Error: getSettings -' + err);
+	console.log('Error: listSettings -' + err.message);
   });
 ```
 
-More examples [here](https://github.com/yuhong90/node-google-calendar/blob/master/example/Example.js).
+More examples [here](https://github.com/yuhong90/node-google-calendar/tree/master/example).
