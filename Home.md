@@ -45,10 +45,7 @@ __To use the JSON key__
 
    To do that, add the following code in your `settings.js`.
 ```javascript
-var fs = require('fs');
-const KEYPATH = '../json-googleapi-key';
-var json = fs.readFileSync(KEYPATH, 'utf8');
-var key = JSON.parse(json).private_key;
+const key = require('./googleapi-key.json').private_key;
 module.exports.key = key;
 ```
 
